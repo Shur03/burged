@@ -6,7 +6,6 @@ import { isAdmin } from "@/lib/admin";
 import { currency } from "@/lib/doors";
 import { listOrders } from "@/lib/order-store";
 import { formatOrderDate, orderLabels, orderPaymentAmounts } from "@/lib/orders";
-import { qpaySandboxConfigured, qpaySandboxEnabled } from "@/lib/qpay";
 import { Header } from "../../ui";
 import { logout } from "../actions";
 
@@ -15,7 +14,6 @@ export const metadata: Metadata = { title: "Захиалгын удирдлаг�
 async function Orders({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   if (!await isAdmin()) redirect("/admin");
   const { status } = await searchParams;
-  const sandbox = qpaySandboxEnabled();
   const orders = (await listOrders()).filter((order) => !status || !Object.hasOwn(orderLabels, status) || order.status === status);
   return <main className="wrap admin-main">
     <div className="admin-heading">
@@ -25,9 +23,6 @@ async function Orders({ searchParams }: { searchParams: Promise<{ status?: strin
         <form action={logout}><button className="button outline" type="submit">Гарах</button></form>
       </div>
     </div>
-    {sandbox ? <p className={`order-notice ${qpaySandboxConfigured() ? "order-note" : "form-error"}`}>
-      {qpaySandboxConfigured() ? "QPay sandbox идэвхтэй байна." : "QPay sandbox тохиргоог гүйцээнэ үү."}
-    </p> : null}
     <nav className="filters order-filters" aria-label="Захиалгын төлөв">
       <Link className="button outline" aria-current={!status ? "page" : undefined} href="/admin/orders">Бүгд</Link>
       {Object.entries(orderLabels).map(([key, label]) => (

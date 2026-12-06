@@ -1,11 +1,10 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/admin";
-import { bankAccount, getOrder, updateOrder } from "@/lib/order-store";
-import { canConfirmOrder, initialPaymentAmount, orderPaymentAmounts, type Order, type OrderStatus, type QPayPayment } from "@/lib/orders";
-import { cancelQPayInvoice, createQPayInvoice, qpaySandboxConfigured, qpaySandboxEnabled } from "@/lib/qpay";
+import { getOrder, updateOrder } from "@/lib/order-store";
+import { canConfirmOrder, orderPaymentAmounts, type Order, type OrderStatus } from "@/lib/orders";
+import { cancelQPayInvoice } from "@/lib/qpay";
 import { reconcileQPayOrder, refreshOrderPages } from "@/lib/qpay-orders";
 
 export async function advanceOrder(id: string, expected: OrderStatus, _: string, form: FormData) {
@@ -23,34 +22,6 @@ export async function advanceOrder(id: string, expected: OrderStatus, _: string,
       approvedTotal: orderPaymentAmounts(order).total,
       confirmedAt: new Date().toISOString(),
     };
-  } else if (operation === "approve" && order.status === "new") {
-    if (order.payment) return "QPay нэхэмжлэхийн төлөвийг шалгана уу.";
-    const approvedTotal = Number(form.get("total"));
-    if (!Number.isSafeInteger(approvedTotal) || approvedTotal < 1) return "Эцсийн дүнг эерэг бүхэл төгрөгөөр оруулна уу.";
-    const total = initialPaymentAmount(approvedTotal, order.paymentPlan);
-    if (qpaySandboxEnabled()) {
-      if (!qpaySandboxConfigured()) return "QPay sandbox тохиргоог гүйцээнэ үү.";
-      const payment: QPayPayment = { method: "qpay", total, callbackToken: randomBytes(24).toString("hex") };
-      const reserved = { ...order, approvedTotal, payment };
-      // Reserve this order before calling QPay, so a second approval cannot create another invoice.
-      if (!await updateOrder(reserved, order)) return "Захиалгын төлөв өөрчлөгдсөн байна. Хуудсаа шинэчилнэ үү.";
-      const result = await createQPayInvoice(order.reference, total, payment.callbackToken);
-      if ("error" in result) {
-        if (result.error === "rejected") {
-          await updateOrder(order, reserved);
-          return "QPay нэхэмжлэх үүсгэж чадсангүй. Sandbox тохиргоогоо шалгаад дахин оролдоно уу.";
-        }
-        refreshOrderPages(id);
-        return "QPay нэхэмжлэх үүссэн эсэх тодорхойгүй байна. Захиалгын дугаараар QPay дээр шалгана уу.";
-      }
-      const awaiting: Order = { ...reserved, status: "awaiting_payment", payment: { ...payment, invoice: result.invoice } };
-      if (!await updateOrder(awaiting, reserved)) return "QPay нэхэмжлэхийг захиалгад холбож чадсангүй.";
-      refreshOrderPages(id);
-      redirect(`/admin/orders/${id}?updated=1`);
-    }
-    const bank = bankAccount();
-    if (!bank) return "Шилжүүлэг хүлээн авах дансны тохиргоог гүйцээнэ үү.";
-    next = { ...order, approvedTotal, status: "awaiting_payment", payment: { method: "bank", total, bank } };
   } else if (operation === "check-qpay" && order.status === "awaiting_payment" && order.payment?.method === "qpay") {
     try {
       if (!await reconcileQPayOrder(order)) return "QPay нэхэмжлэхийн төлбөрийг хараахан баталгаажуулаагүй байна.";

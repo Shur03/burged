@@ -4,9 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isAdmin } from "@/lib/admin";
 import { currency, phoneLink } from "@/lib/doors";
-import { bankAccount, getOrder } from "@/lib/order-store";
+import { getOrder } from "@/lib/order-store";
 import { canConfirmOrder, deliveryZones, formatOrderDate, fulfillmentLabels, orderLabels, orderPaymentAmounts, paymentPlanLabels } from "@/lib/orders";
-import { qpaySandboxConfigured, qpaySandboxEnabled } from "@/lib/qpay";
 import { Header } from "../../../ui";
 import { RefreshOrder } from "../../../orders/refresh";
 import { OrderActionForm } from "../forms";
@@ -24,7 +23,6 @@ async function OrderDetails({ params, searchParams }: Props) {
   const deposit = order.paymentPlan === "deposit";
   const { status } = order;
   const qpay = order.payment?.method === "qpay" ? order.payment : undefined;
-  const sandbox = qpaySandboxEnabled();
   const canCancel = (status === "new" && !qpay) || status === "awaiting_payment";
   return <main className="wrap admin-main order-page">
     {status === "awaiting_payment" && qpay && <RefreshOrder />}
@@ -58,8 +56,6 @@ async function OrderDetails({ params, searchParams }: Props) {
       <div className="order-operations" key={status}>
         {canConfirmOrder(order) && <OrderActionForm id={id} status={status} operation="confirm" />}
         {status === "new" && qpay && <p className="form-error">QPay нэхэмжлэх үүсэхийг хүлээж байна. Хэвээр байвал захиалгын дугаараар QPay дээр шалгана уу.</p>}
-        {status === "new" && !qpay && (sandbox ? qpaySandboxConfigured() : bankAccount()) &&
-          <OrderActionForm id={id} status={status} operation="approve" total={total} qpay={sandbox} deposit={deposit} />}
         {status === "awaiting_payment" && qpay && <OrderActionForm id={id} status={status} operation="check-qpay" />}
         {(status === "confirmed" || status === "paid") && <OrderActionForm id={id} status={status} operation="complete" />}
         {canCancel && <OrderActionForm id={id} status={status} operation="cancel" />}
