@@ -9,7 +9,7 @@ export default function OrderLookupPage() {
     <main className="wrap admin-main order-page">
       <section className="admin-panel admin-editor">
         <h1>Захиалга шалгах</h1>
-        <p className="order-title">Энэ хөтөч дээрх захиалгуудаа захиалга өгөхдөө бичсэн утасны дугаараараа хараарай.</p>
+        <p className="order-title">Захиалга өгөхдөө бичсэн утасны дугаараа оруулна уу.</p>
         <OrderLookupForm />
       </section>
     </main>

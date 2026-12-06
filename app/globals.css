@@ -193,12 +193,10 @@ figcaption { padding-top: 8px; color: var(--muted); font-size: 14px; }
 .order-note a { color: #284f7b; text-decoration: underline; text-underline-offset: 3px; }
 .order-copy { gap: 0; margin-bottom: 12px; }
 .order-copy p:not(:empty), .order-copy input { margin-top: 7px; }
-.order-code-option summary { width: fit-content; cursor: pointer; color: #284f7b; font-size: 14px; font-weight: 700; }
-.order-code-option label { margin-top: 8px; }
 .order-lookup-link { padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
 .order-lookup-results { margin-top: 25px; border-top: 1px solid var(--line); padding-top: 15px; }
-.order-lookup-results .order-row { grid-template-columns: minmax(0, 1fr) auto; }
-.order-lookup-results .order-row:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.order-lookup-results h2 { margin-bottom: 8px; }
+.order-lookup-results .order-lookup-link { display: block; width: fit-content; margin-top: 8px; }
 .order-amount { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 15px; padding: 12px; border-radius: 8px; background: #edf1f5; }
 .order-breakdown { display: grid; gap: 6px; margin-bottom: 8px; padding-inline: 12px; }
 .order-breakdown div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 15px; }

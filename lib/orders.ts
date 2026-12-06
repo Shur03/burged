@@ -69,8 +69,6 @@ export function orderPaymentAmounts(order: Order) {
   return { total, initial, remaining };
 }
 
-export type OrderSummary = Pick<Order, "id" | "reference" | "createdAt" | "status"> & { title: string };
-
 export function orderQuote(
   unitPrice: number,
   quantity: number,

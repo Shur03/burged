@@ -74,7 +74,7 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
       <form action={rememberReceipt.bind(null, order.id)}>
         <button className="text-button order-lookup-link" type="submit">Захиалга шалгах</button>
       </form>
-      <p className="order-note">Энэ хөтөч дээр дараа нь утасны дугаараа оруулж төлөвөө хараарай. Өөр хөтөч дээр захиалгын кодоо ашиглана.</p>
+      <p className="order-note">Захиалгын төлөвөө утасны дугаараараа шалгаарай. Дэлгэрэнгүй мэдээллээ өөр хөтөчөөс нээх бол холбоосоо хадгалаарай.</p>
     </section>
   </main>;
 }
