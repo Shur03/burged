@@ -24,9 +24,9 @@ export function OrderActionForm({ id, status, operation }: {
     }
   }}>
     <input type="hidden" name="operation" value={operation} />
-    {error && <p className="form-error" role="alert">{error}</p>}
     <button type="submit" className={`button ${operation === "cancel" ? "outline" : "primary"}`} disabled={pending}>
       {pending ? "Хүлээнэ үү…" : labels[operation]}
     </button>
+    {error && <p className="form-error" role="alert">{error}</p>}
   </form>;
 }
