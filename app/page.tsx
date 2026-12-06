@@ -14,7 +14,9 @@ const services = [
 
 async function DoorCatalog() {
   await connection();
-  return <Catalog doors={await listDoors()} />;
+  const doors = await listDoors();
+  for (const door of doors) delete door.stockQuantity;
+  return <Catalog doors={doors} />;
 }
 
 export default function Home() {

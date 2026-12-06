@@ -52,7 +52,9 @@ async function AdminContent({ searchParams }: { searchParams: Promise<AdminParam
       {doors.length ? doors.map((door) => <article className="admin-row" key={door.id}>
         <div className="admin-thumb"><DoorPhoto door={door} sizes="62px" /></div>
         <div className="admin-product"><h2><Link href={`/doors/${door.id}`}>{door.title}</Link></h2>
-          <p>{door.category}{door.sample && " · Жишээ бараа"}</p></div>
+          <p>{door.category}{door.sample && " · Жишээ бараа"}</p>
+          <p>{door.stockQuantity === undefined ? "Нөөц бүртгээгүй" : `Нөөцөд ${door.stockQuantity} ш`}</p>
+        </div>
         <strong>{currency(door.price)}</strong>
         <div className="admin-actions">
           <Link href={`/admin?edit=${door.id}`} className="text-button">Засах</Link>

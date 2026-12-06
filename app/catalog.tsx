@@ -1,10 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { categories, currency, type Door } from "@/lib/doors";
+import { useEffect, useState } from "react";
+import { categories, currency, doorPhotos, type Door } from "@/lib/doors";
 import { DoorPhoto } from "./door-photo";
 import { Icon } from "./ui";
+
+const cardPhotoSizes = "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 400px";
+
+function DoorCard({ door }: { door: Door }) {
+  const photos = doorPhotos(door);
+  const [hovered, setHovered] = useState(false);
+  const [frame, setFrame] = useState(0);
+  const cycleLength = (photos.length - 1) * 2;
+  const position = cycleLength > 0 ? frame % cycleLength : 0;
+  const active = hovered ? Math.min(position, cycleLength - position) : 0;
+  const href = `/doors/${door.id}`;
+  const linkLabel = `${door.title} дэлгэрэнгүй`;
+
+  useEffect(() => {
+    if (!hovered || cycleLength <= 0) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(() => {
+      if (!reducedMotion.matches) setFrame((current) => (current + 1) % cycleLength);
+    }, 1200);
+    return () => window.clearInterval(timer);
+  }, [hovered, cycleLength]);
+
+  return <article className="door-card" onPointerEnter={(event) => {
+    if (event.pointerType === "mouse" && photos.length > 1) setHovered(true);
+  }} onPointerLeave={() => {
+    setHovered(false);
+    setFrame(0);
+  }}>
+    <Link href={href} className="card-photo" aria-label={linkLabel}>
+      {photos.length > 1 ? <div className="card-photo-track" aria-hidden="true" style={{ transform: `translateX(${-active * 100}%)` }}>
+        {photos.map((image) => <div className="card-photo-slide" key={image}>
+          <DoorPhoto door={{ title: door.title, image }} sizes={cardPhotoSizes} />
+        </div>)}
+      </div> : <DoorPhoto door={door} sizes={cardPhotoSizes} />}
+      <span className="category-tag">{door.sample ? "Жишээ бараа" : door.category}</span>
+    </Link>
+    <div className="card-body">
+      <h3><Link href={href}>{door.title}</Link></h3>
+      <p>{door.description}</p>
+      <span className="card-size"><Icon name="ruler" size={18} />{door.size}</span>
+      <div className="card-bottom">
+        <strong>{currency(door.price)}</strong>
+        <Link href={href} aria-label={linkLabel}>Дэлгэрэнгүй</Link>
+      </div>
+    </div>
+  </article>;
+}
 
 export function Catalog({ doors }: { doors: Door[] }) {
   const [category, setCategory] = useState("Бүгд");
@@ -28,21 +75,7 @@ export function Catalog({ doors }: { doors: Door[] }) {
       </label>
     </div>
     {visible.length ? <div className="door-grid">
-      {visible.map((door) => <article className="door-card" key={door.id}>
-        <Link href={`/doors/${door.id}`} className="card-photo" aria-label={`${door.title} дэлгэрэнгүй`}>
-          <DoorPhoto door={door} sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 400px" />
-          <span className="category-tag">{door.sample ? "Жишээ бараа" : door.category}</span>
-        </Link>
-        <div className="card-body">
-          <h3><Link href={`/doors/${door.id}`}>{door.title}</Link></h3>
-          <p>{door.description}</p>
-          <span className="card-size"><Icon name="ruler" size={18} />{door.size}</span>
-          <div className="card-bottom">
-            <strong>{currency(door.price)}</strong>
-            <Link href={`/doors/${door.id}`} aria-label={`${door.title} дэлгэрэнгүй`}>Дэлгэрэнгүй</Link>
-          </div>
-        </div>
-      </article>)}
+      {visible.map((door) => <DoorCard key={door.id} door={door} />)}
     </div> : <div className="empty" role="status">
       <Icon name="search" size={27} />
       <h3>Хаалга олдсонгүй</h3>

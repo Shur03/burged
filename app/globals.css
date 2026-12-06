@@ -76,6 +76,9 @@ button:disabled { cursor: wait; opacity: .7; }
 .door-card { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: white; transition: box-shadow .2s, border-color .2s; }
 .door-card:hover { border-color: #c2cbd7; box-shadow: 0 12px 30px #172d4710; }
 .card-photo { position: relative; display: block; aspect-ratio: 1.22; overflow: hidden; background: #e7ebf0; }
+.card-photo-track { display: flex; height: 100%; }
+.door-card:hover .card-photo-track { transition: transform .4s ease; }
+.card-photo-slide { position: relative; flex: 0 0 100%; }
 .card-photo img { object-fit: cover; object-position: center 27%; transition: transform .3s ease; }
 .door-card:hover img { transform: scale(1.035); }
 .category-tag { position: absolute; top: 13px; left: 13px; padding: 5px 9px; border-radius: 6px; color: var(--navy); background: #fffffff2; font-size: 13px; font-weight: 700; }
@@ -281,4 +284,5 @@ figcaption { padding-top: 8px; color: var(--muted); font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  .door-card .card-photo-track, .door-card:hover img { transform: none !important; }
 }

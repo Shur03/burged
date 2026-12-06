@@ -42,12 +42,21 @@ export async function submitDoor(id: string | null, _: string, data: FormData) {
   if (!title || !size || !opening || !categories.includes(category)) return "Барааны нэр, төрөл, хэмжээ болон онгойх чиглэлийг оруулна уу.";
   const validPrice = (amount: number) => Number.isSafeInteger(amount) && amount > 0;
   if (!validPrice(price) || (pickupPrice !== null && !validPrice(pickupPrice))) return "Үнийг эерэг бүхэл тоогоор оруулна уу.";
+  const stock = value("stockQuantity");
+  const stockQuantity = stock === "" ? undefined : Number(stock);
+  if (stockQuantity !== undefined && (!/^\d+$/.test(stock) || !Number.isSafeInteger(stockQuantity))) {
+    return "Нөөцийн тоог 0 эсвэл эерэг бүхэл тоогоор оруулна уу.";
+  }
   const phone = value("phone");
   const secondPhone = value("secondPhone");
   const invalidPhone = (number: string) => number && !/^\+?\d{8,15}$/.test(number.replace(/[ -]/g, ""));
   if ([phone, secondPhone].some(invalidPhone)) return "Утасны дугаарыг шалгана уу.";
 
-  const files = data.getAll("image").filter((file): file is File => file instanceof File && file.name !== "");
+  const files = data.getAll("image").filter((file): file is File => {
+    if (!(file instanceof File) || file.name === "") return false;
+    // The multipart action decoder can turn an unselected file input into this placeholder.
+    return !(file.name === "undefined" && file.size === 0 && file.type === "application/octet-stream");
+  });
   if (files.length > maxDoorPhotos) return `Нэг бараанд ${maxDoorPhotos} хүртэл зураг оруулна уу.`;
   const uploads: { bytes: Buffer; mime: string }[] = [];
   for (const file of files) {
@@ -61,7 +70,7 @@ export async function submitDoor(id: string | null, _: string, data: FormData) {
 
   const doorId = id ?? randomUUID();
   const door: Door = {
-    id: doorId, title, category, size, opening, price, pickupPrice, phone, secondPhone,
+    id: doorId, title, category, size, opening, stockQuantity, price, pickupPrice, phone, secondPhone,
     description: value("description"), specifications: lines("specifications"), benefits: lines("benefits"),
     delivery: value("delivery"), promotion: value("promotion"), address: value("address"),
     image: "",

@@ -38,6 +38,10 @@ export function DoorForm({ door, compactUploads }: { door?: Door; compactUploads
       <label>Хүргэлт, суулгалтгүй үнэ (₮)<input type="number" name="pickupPrice" min={1} step={1} defaultValue={door?.pickupPrice ?? ""} /></label>
       <label>Хэмжээ<input name="size" required maxLength={100} placeholder="96 × 205 см, 86 × 205 см" defaultValue={door?.size} /></label>
       <label>Онгойх чиглэл<input name="opening" required maxLength={100} placeholder="Баруун, зүүн" defaultValue={door?.opening} /></label>
+      <label>Нөөцийн тоо (ш)
+        <input type="number" name="stockQuantity" min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={door?.stockQuantity} />
+        <small>Тоо тодорхойгүй бол хоосон үлдээнэ үү.</small>
+      </label>
       <label className="full">Товч тайлбар<textarea name="description" rows={2} maxLength={400} defaultValue={door?.description} /></label>
       <label>Үзүүлэлт <small>Мөр бүрд нэг үзүүлэлт</small><textarea name="specifications" rows={4} maxLength={1800} defaultValue={door?.specifications.join("\n")} /></label>
       <label>Давуу тал <small>Мөр бүрд нэг давуу тал</small><textarea name="benefits" rows={4} maxLength={1800} defaultValue={door?.benefits.join("\n")} /></label>

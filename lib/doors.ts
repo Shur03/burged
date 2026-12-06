@@ -10,6 +10,7 @@ export type Door = {
   pickupPrice: number | null;
   size: string;
   opening: string;
+  stockQuantity?: number;
   specifications: string[];
   benefits: string[];
   delivery: string;
