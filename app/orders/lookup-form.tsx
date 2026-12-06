@@ -24,7 +24,9 @@ export function OrderLookupForm() {
       {!pending && order === null && <p className="order-lookup-results order-note">Энэ дугаараар бүртгэсэн захиалга олдсонгүй.</p>}
       {!pending && order && <section className="order-lookup-results" aria-label="Сүүлийн захиалга">
         <h2>Сүүлийн захиалга</h2>
-        <span className={`order-status status-${order.status}`}>{orderLabels[order.status]}</span>
+        <span className={`order-status status-${order.status}`}>
+          {order.status === "new" ? "Хүлээгдэж байна" : orderLabels[order.status]}
+        </span>
         {order.receiptId && <Link className="text-button order-lookup-link" href={`/orders/${order.receiptId}`} prefetch={false}>
           Захиалгын дэлгэрэнгүй
         </Link>}
