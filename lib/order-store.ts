@@ -48,8 +48,7 @@ export function createOrder(input: NewOrder) {
     const prior = await tx.execute({ sql: "SELECT id FROM orders WHERE id = ?", args: [input.id] });
     if (prior.rows.length) return input.id;
     const door = await getDoor(input.doorId, tx);
-    if (!door || door.sample || !orderOptions(door.size).includes(input.size)
-      || !orderOptions(door.opening).includes(input.opening)) {
+    if (!door || door.sample || !orderOptions(door.opening).includes(input.opening)) {
       return;
     }
     const quote = orderQuote(door.price, input.quantity, input.fulfillment, input.deliveryZone);

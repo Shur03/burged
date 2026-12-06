@@ -9,7 +9,10 @@ import { isDeliveryZone, normalizeOrderPhone } from "@/lib/orders";
 export type CheckoutState = { error?: string; values?: Record<string, string> };
 
 export async function submitOrder(id: string, doorId: string, _: CheckoutState, data: FormData): Promise<CheckoutState> {
-  const read = (key: string) => String(data.get(key) ?? "").trim();
+  const read = (key: string) => {
+    const value = data.get(key);
+    return typeof value === "string" ? value.trim() : "";
+  };
   const values = {
     name: read("name"), phone: read("phone"), address: read("address"),
     quantity: read("quantity"), fulfillment: read("fulfillment"), deliveryZone: read("deliveryZone"),
@@ -29,7 +32,8 @@ export async function submitOrder(id: string, doorId: string, _: CheckoutState, 
   if (fulfillment === "delivery" && !deliveryZone) return fail("Хүргэлтийн бүсээ сонгоно уу.");
   if (fulfillment === "delivery" && !address) return fail("Хүргэлтийн хаягаа оруулна уу.");
   if (address.length > 240) return fail("Хаягаа 240 тэмдэгтэд багтааж оруулна уу.");
-  if (!size || !opening || size.length > 100 || opening.length > 100) return fail("Хэмжээ болон онгойх чиглэлээ сонгоно уу.");
+  if (!size || size.length > 100) return fail("Хаалганы хэмжээгээ 100 тэмдэгтэд багтааж бичнэ үү.");
+  if (!opening || opening.length > 100) return fail("Онгойх чиглэлээ сонгоно уу.");
 
   const orderId = await createOrder({
     id, doorId, size, opening, quantity, fulfillment, deliveryZone, paymentPlan,

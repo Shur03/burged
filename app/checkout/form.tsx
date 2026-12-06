@@ -7,13 +7,12 @@ import { deliveryZones, fulfillmentLabels, initialPaymentAmount, isDeliveryZone,
 import type { CheckoutState } from "./actions";
 
 type Props = {
-  sizeOptions: string[];
   openingOptions: string[];
   price: number;
   action: (state: CheckoutState, data: FormData) => Promise<CheckoutState>;
 };
 
-export function CheckoutForm({ sizeOptions, openingOptions, price, action }: Props) {
+export function CheckoutForm({ openingOptions, price, action }: Props) {
   const [{ error, values }, submit, pending] = useActionState(action, {});
   const [fulfillment, setFulfillment] = useState<Fulfillment>("pickup");
   const [deliveryZone, setDeliveryZone] = useState<DeliveryZone | "">("");
@@ -26,7 +25,9 @@ export function CheckoutForm({ sizeOptions, openingOptions, price, action }: Pro
   // Keep the selected fulfillment and entered address when the action returns a validation error.
   return <form className="admin-form" action={submit} onReset={(event) => event.preventDefault()}>
     <div className="form-grid">
-      <label>Хэмжээ<select name="size" defaultValue={values?.size}>{sizeOptions.map((size) => <option key={size}>{size}</option>)}</select></label>
+      <label>Хаалганы хэмжээ
+        <input name="size" required maxLength={100} placeholder="Жишээ нь 96 × 205 см" defaultValue={values?.size} />
+      </label>
       <label>Онгойх чиглэл<select name="opening" defaultValue={values?.opening}>{openingOptions.map((opening) => <option key={opening}>{opening}</option>)}</select></label>
       <label>Тоо ширхэг<input name="quantity" type="number" required min={1} max={99} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} /></label>
       <label>Авах хэлбэр<select name="fulfillment" value={fulfillment} onChange={(event) => setFulfillment(event.target.value as Fulfillment)}>
