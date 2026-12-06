@@ -3,10 +3,15 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient, type Client, type Transaction } from "@libsql/client";
-import { doorPhotos, initialDoors, maxDoorPhotos, type Door } from "./doors";
+import { doorPhotos, initialDoors, maxDoorPhotos, type Category, type Door } from "./doors";
 
 let database: Promise<Client> | undefined;
 type SqlReader = Pick<Client, "execute">;
+const legacyDoorCategories = new Map<string, Category>([
+  ["Смарт цоожтой", "Smart"],
+  ["Орон сууцны", "Энгийн"],
+  ["Гадна хаалга", "Гадна"],
+]);
 
 export function compactDoorUploads() {
   return process.env.VERCEL === "1" || Boolean(process.env.TURSO_DATABASE_URL);
@@ -101,14 +106,19 @@ export async function writeDatabase<T>(operation: (tx: Transaction) => Promise<T
   return inTransaction(await db(), operation);
 }
 
+function readDoorRecord(record: string): Door {
+  const door = JSON.parse(record) as Door;
+  return { ...door, category: legacyDoorCategories.get(door.category) ?? door.category };
+}
+
 export async function listDoors(): Promise<Door[]> {
   return (await (await db()).execute("SELECT record FROM doors ORDER BY rowid")).rows
-    .map(({ record }) => JSON.parse(String(record)) as Door);
+    .map(({ record }) => readDoorRecord(String(record)));
 }
 
 export async function getDoor(id: string, reader?: SqlReader): Promise<Door | undefined> {
   const { rows: [row] } = await (reader ?? await db()).execute({ sql: "SELECT record FROM doors WHERE id = ?", args: [id] });
-  return row && JSON.parse(String(row.record)) as Door;
+  return row && readDoorRecord(String(row.record));
 }
 
 export async function getDoorImage(id: string, photo: string | null) {

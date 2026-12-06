@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Бүргэд хаалга", template: "%s | Бүргэд хаалга" },
-  description: "Смарт цоожтой, орон сууцны болон гадна хаалганы каталог.",
+  description: "Smart, энгийн, гадна болон дотор хаалганы каталог.",
   icons: { icon: "/brand.svg" },
 };
 

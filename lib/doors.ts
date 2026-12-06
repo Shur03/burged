@@ -1,4 +1,4 @@
-export const categories = ["Смарт цоожтой", "Орон сууцны", "Гадна хаалга"] as const;
+export const categories = ["Smart", "Энгийн", "Гадна", "Дотор"] as const;
 export type Category = (typeof categories)[number];
 
 export type Door = {
@@ -49,7 +49,7 @@ export const initialDoors: Door[] = [
   {
     id: "smart-steel",
     title: "Смарт цоожтой ган хаалга",
-    category: "Смарт цоожтой",
+    category: "Smart",
     description: "Өвлийн дулаалгатай, камертай смарт цоож бүхий ган хаалга.",
     price: 1100000,
     size: "96 × 205 см, 86 × 205 см",
@@ -80,7 +80,7 @@ export const initialDoors: Door[] = [
   {
     id: "oak-apartment",
     title: "Царсан өнгөлгөөтэй хаалга",
-    category: "Орон сууцны",
+    category: "Энгийн",
     description: "Дулаан модон өнгө, цэвэрхэн хийц бүхий орон сууцны хаалга.",
     price: 850000,
     size: "86 × 205 см",
@@ -98,7 +98,7 @@ export const initialDoors: Door[] = [
   {
     id: "graphite-outdoor",
     title: "Дулаалгатай гадна хаалга",
-    category: "Гадна хаалга",
+    category: "Гадна",
     description: "Хар саарал өнгөтэй, геометрийн хээтэй гадна хаалга.",
     price: 1250000,
     size: "96 × 205 см",
