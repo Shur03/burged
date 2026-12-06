@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isAdmin } from "@/lib/admin";
 import { currency } from "@/lib/doors";
-import { bankAccount, listOrders } from "@/lib/order-store";
+import { listOrders } from "@/lib/order-store";
 import { formatOrderDate, orderLabels, orderPaymentAmounts } from "@/lib/orders";
 import { qpaySandboxConfigured, qpaySandboxEnabled } from "@/lib/qpay";
 import { Header } from "../../ui";
@@ -27,7 +27,7 @@ async function Orders({ searchParams }: { searchParams: Promise<{ status?: strin
     </div>
     {sandbox ? <p className={`order-notice ${qpaySandboxConfigured() ? "order-note" : "form-error"}`}>
       {qpaySandboxConfigured() ? "QPay sandbox идэвхтэй байна." : "QPay sandbox тохиргоог гүйцээнэ үү."}
-    </p> : !bankAccount() && <p className="form-error order-notice">Шилжүүлэг хүлээн авах дансны мэдээлэл тохируулаагүй байна.</p>}
+    </p> : null}
     <nav className="filters order-filters" aria-label="Захиалгын төлөв">
       <Link className="button outline" aria-current={!status ? "page" : undefined} href="/admin/orders">Бүгд</Link>
       {Object.entries(orderLabels).map(([key, label]) => (

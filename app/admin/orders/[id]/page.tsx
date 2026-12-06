@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { isAdmin } from "@/lib/admin";
 import { currency, phoneLink } from "@/lib/doors";
 import { bankAccount, getOrder } from "@/lib/order-store";
-import { deliveryZones, formatOrderDate, fulfillmentLabels, orderLabels, orderPaymentAmounts, paymentPlanLabels } from "@/lib/orders";
+import { canConfirmOrder, deliveryZones, formatOrderDate, fulfillmentLabels, orderLabels, orderPaymentAmounts, paymentPlanLabels } from "@/lib/orders";
 import { qpaySandboxConfigured, qpaySandboxEnabled } from "@/lib/qpay";
 import { Header } from "../../../ui";
 import { RefreshOrder } from "../../../orders/refresh";
@@ -45,7 +45,8 @@ async function OrderDetails({ params, searchParams }: Props) {
         {order.customer.address && <div><dt>{order.fulfillment === "delivery" ? "Хүргэлтийн хаяг" : "Хаяг"}</dt><dd>{order.customer.address}</dd></div>}
         {order.paymentPlan && <div><dt>Төлбөрийн нөхцөл</dt><dd>{paymentPlanLabels[order.paymentPlan]}</dd></div>}
         <div><dt>Урьдчилсан нийт дүн</dt><dd>{currency(order.quotedTotal)}</dd></div>
-        {order.payment && status !== "new" && <div><dt>Баталгаажсан нийт дүн</dt><dd>{currency(total)}</dd></div>}
+        {status !== "new" && (order.approvedTotal !== undefined || order.payment) && <div><dt>Баталгаажсан нийт дүн</dt><dd>{currency(total)}</dd></div>}
+        {order.confirmedAt && <div><dt>Захиалга баталгаажуулсан</dt><dd>{formatOrderDate(order.confirmedAt)}</dd></div>}
         {deposit && status !== "cancelled" && <>
           <div><dt>Урьдчилгаа (10%)</dt><dd>{currency(initial)}</dd></div>
           <div><dt>Үлдэгдэл төлбөр</dt><dd>{currency(remaining)}</dd></div>
@@ -55,14 +56,13 @@ async function OrderDetails({ params, searchParams }: Props) {
         {order.payment?.paidAt && <div><dt>{deposit ? "Урьдчилгаа баталгаажуулсан" : "Төлбөр баталгаажуулсан"}</dt><dd>{formatOrderDate(order.payment.paidAt)}</dd></div>}
       </dl>
       <div className="order-operations" key={status}>
+        {canConfirmOrder(order) && <OrderActionForm id={id} status={status} operation="confirm" />}
         {status === "new" && qpay && <p className="form-error">QPay нэхэмжлэх үүсэхийг хүлээж байна. Хэвээр байвал захиалгын дугаараар QPay дээр шалгана уу.</p>}
-        {status === "new" && !qpay && ((sandbox ? qpaySandboxConfigured() : bankAccount())
-          ? <OrderActionForm id={id} status={status} operation="approve" total={total} qpay={sandbox} deposit={deposit} />
-          : <p className="form-error">{sandbox ? "QPay sandbox тохиргоог гүйцээнэ үү." : "Шилжүүлэг хүлээн авах дансны мэдээлэл тохируулаагүй байна."}</p>)}
-        {status === "awaiting_payment" && <OrderActionForm id={id} status={status} operation={qpay ? "check-qpay" : "mark-paid"} total={initial} />}
-        {status === "deposit_paid" && <OrderActionForm id={id} status={status} operation="balance-paid" total={remaining} />}
-        {status === "paid" && <OrderActionForm id={id} status={status} operation="complete" total={total} />}
-        {canCancel && <OrderActionForm id={id} status={status} operation="cancel" total={total} />}
+        {status === "new" && !qpay && (sandbox ? qpaySandboxConfigured() : bankAccount()) &&
+          <OrderActionForm id={id} status={status} operation="approve" total={total} qpay={sandbox} deposit={deposit} />}
+        {status === "awaiting_payment" && qpay && <OrderActionForm id={id} status={status} operation="check-qpay" />}
+        {(status === "confirmed" || status === "paid") && <OrderActionForm id={id} status={status} operation="complete" />}
+        {canCancel && <OrderActionForm id={id} status={status} operation="cancel" />}
       </div>
     </div>
   </main>;

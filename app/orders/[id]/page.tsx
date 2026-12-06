@@ -19,6 +19,7 @@ const statusMessages: Record<OrderStatus, string> = {
   new: "Захиалгыг хүлээн авлаа. Дэлгүүр утсаар холбогдож, захиалга болон эцсийн дүнг баталгаажуулна.",
   awaiting_payment: "Доорх дүнг шилжүүлж, гүйлгээний утгад захиалга өгөхдөө бүртгүүлсэн утасны дугаараа бичнэ үү.",
   deposit_paid: "Урьдчилгаа төлбөр баталгаажлаа. Үлдэгдэл төлбөрөө дэлгүүртэй тохирч төлнө үү.",
+  confirmed: "Дэлгүүр таны захиалгыг баталгаажууллаа.",
   paid: "Таны төлбөр баталгаажлаа.",
   completed: "Захиалга биелсэн байна.",
   cancelled: "Захиалга цуцлагдсан.",
@@ -47,7 +48,7 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
         <div><dt>Авах хэлбэр</dt><dd>{fulfillmentLabels[order.fulfillment]}</dd></div>
         {order.delivery && <div><dt>Хүргэлт, суулгалт</dt><dd>{deliveryZones[order.delivery.zone].label} · {currency(order.delivery.fee)}</dd></div>}
         {order.paymentPlan && <div><dt>Төлбөрийн нөхцөл</dt><dd>{paymentPlanLabels[plan]}</dd></div>}
-        <div><dt>{payment && order.status !== "new" ? "Баталгаажсан нийт дүн" : "Урьдчилсан нийт дүн"}</dt><dd>{currency(total)}</dd></div>
+        <div><dt>{order.status !== "new" && (order.approvedTotal !== undefined || payment) ? "Баталгаажсан нийт дүн" : "Урьдчилсан нийт дүн"}</dt><dd>{currency(total)}</dd></div>
         {plan === "deposit" && order.status !== "cancelled" && <>
           <div><dt>{awaiting ? "Одоо төлөх урьдчилгаа (10%)" : "Урьдчилгаа (10%)"}</dt><dd>{currency(initial)}</dd></div>
           <div><dt>Үлдэгдэл төлбөр</dt><dd>{currency(remaining)}</dd></div>

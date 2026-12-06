@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/admin";
 import { bankAccount, getOrder, updateOrder } from "@/lib/order-store";
-import { initialPaymentAmount, orderPaymentAmounts, type Order, type OrderStatus, type QPayPayment } from "@/lib/orders";
+import { canConfirmOrder, initialPaymentAmount, orderPaymentAmounts, type Order, type OrderStatus, type QPayPayment } from "@/lib/orders";
 import { cancelQPayInvoice, createQPayInvoice, qpaySandboxConfigured, qpaySandboxEnabled } from "@/lib/qpay";
 import { reconcileQPayOrder, refreshOrderPages } from "@/lib/qpay-orders";
 
@@ -16,7 +16,14 @@ export async function advanceOrder(id: string, expected: OrderStatus, _: string,
 
   let next: Order;
   const operation = form.get("operation");
-  if (operation === "approve" && order.status === "new") {
+  if (operation === "confirm" && canConfirmOrder(order)) {
+    next = {
+      ...order,
+      status: "confirmed",
+      approvedTotal: orderPaymentAmounts(order).total,
+      confirmedAt: new Date().toISOString(),
+    };
+  } else if (operation === "approve" && order.status === "new") {
     if (order.payment) return "QPay нэхэмжлэхийн төлөвийг шалгана уу.";
     const approvedTotal = Number(form.get("total"));
     if (!Number.isSafeInteger(approvedTotal) || approvedTotal < 1) return "Эцсийн дүнг эерэг бүхэл төгрөгөөр оруулна уу.";
@@ -44,12 +51,6 @@ export async function advanceOrder(id: string, expected: OrderStatus, _: string,
     const bank = bankAccount();
     if (!bank) return "Шилжүүлэг хүлээн авах дансны тохиргоог гүйцээнэ үү.";
     next = { ...order, approvedTotal, status: "awaiting_payment", payment: { method: "bank", total, bank } };
-  } else if (operation === "mark-paid" && order.status === "awaiting_payment"
-    && order.payment && order.payment.method !== "qpay") {
-    const transaction = String(form.get("transaction") ?? "").trim().replace(/\s+/g, " ").toUpperCase();
-    if (!transaction || transaction.length > 80) return "Банкны гүйлгээний дугаарыг 80 тэмдэгтэд багтааж оруулна уу.";
-    const status = orderPaymentAmounts(order).remaining > 0 ? "deposit_paid" : "paid";
-    next = { ...order, status, payment: { ...order.payment, transaction, paidAt: new Date().toISOString() } };
   } else if (operation === "check-qpay" && order.status === "awaiting_payment" && order.payment?.method === "qpay") {
     try {
       if (!await reconcileQPayOrder(order)) return "QPay нэхэмжлэхийн төлбөрийг хараахан баталгаажуулаагүй байна.";
@@ -57,9 +58,7 @@ export async function advanceOrder(id: string, expected: OrderStatus, _: string,
       return "QPay төлбөрийг одоогоор шалгаж чадсангүй.";
     }
     redirect(`/admin/orders/${id}?updated=1`);
-  } else if (operation === "balance-paid" && order.status === "deposit_paid") {
-    next = { ...order, status: "paid" };
-  } else if (operation === "complete" && order.status === "paid") {
+  } else if (operation === "complete" && (order.status === "confirmed" || order.status === "paid")) {
     next = { ...order, status: "completed" };
   } else if (operation === "cancel" && (order.status === "new" || order.status === "awaiting_payment")) {
     if (order.payment?.method === "qpay") {
@@ -79,7 +78,7 @@ export async function advanceOrder(id: string, expected: OrderStatus, _: string,
   }
 
   if (!await updateOrder(next, order)) {
-    return "Захиалгын төлөв өөрчлөгдсөн эсвэл банкны гүйлгээний дугаар бүртгэгдсэн байна.";
+    return "Захиалгын төлөв өөрчлөгдсөн байна. Хуудсаа шинэчилнэ үү.";
   }
   refreshOrderPages(id);
   redirect(`/admin/orders/${id}?updated=1`);

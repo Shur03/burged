@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { getOrder, updateOrder } from "./order-store";
-import { orderPaymentAmounts, type Order, type OrderStatus } from "./orders";
+import { orderPaymentAmounts, type Order } from "./orders";
 import { checkQPayPayment } from "./qpay";
 
 export function refreshOrderPages(id: string) {
@@ -9,13 +9,14 @@ export function refreshOrderPages(id: string) {
   revalidatePath("/admin/orders");
 }
 
-function invoicePaid(status: OrderStatus) {
-  return status === "deposit_paid" || status === "paid" || status === "completed";
+function invoicePaid(order: Order) {
+  return Boolean(order.payment?.paidAt)
+    || order.status === "deposit_paid" || order.status === "paid" || order.status === "completed";
 }
 
 export async function reconcileQPayOrder(order: Order) {
   if (order.payment?.method !== "qpay") return false;
-  if (invoicePaid(order.status)) return true;
+  if (invoicePaid(order)) return true;
   if (order.status !== "awaiting_payment" || !order.payment.invoice) return false;
   const transaction = await checkQPayPayment(order.payment.invoice.id, order.payment.total);
   if (!transaction) return false;
@@ -32,5 +33,5 @@ export async function reconcileQPayOrder(order: Order) {
   // A duplicate callback can finish the transition while this check is in flight.
   const current = await getOrder(order.id);
   return current?.payment?.transaction === transaction
-    && invoicePaid(current.status);
+    && invoicePaid(current);
 }

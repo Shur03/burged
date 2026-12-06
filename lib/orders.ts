@@ -2,6 +2,7 @@ export const orderLabels = {
   new: "Шинэ",
   awaiting_payment: "Төлбөр хүлээж буй",
   deposit_paid: "Урьдчилгаа төлсөн",
+  confirmed: "Баталгаажсан",
   paid: "Төлбөр баталгаажсан",
   completed: "Дууссан",
   cancelled: "Цуцлагдсан",
@@ -57,15 +58,22 @@ export type Order = {
   quotedTotal: number;
   paymentPlan?: PaymentPlan;
   approvedTotal?: number;
+  confirmedAt?: string;
   payment?: BankPayment | QPayPayment;
 };
+
+export function canConfirmOrder(order: Order) {
+  return order.status === "deposit_paid"
+    || ((order.status === "new" || order.status === "awaiting_payment") && order.payment?.method !== "qpay");
+}
 
 export function orderPaymentAmounts(order: Order) {
   const total = order.status === "new" ? order.quotedTotal : order.approvedTotal ?? order.payment?.total ?? order.quotedTotal;
   const initial = order.status === "new"
     ? initialPaymentAmount(total, order.paymentPlan)
     : order.payment?.total ?? initialPaymentAmount(total, order.paymentPlan);
-  const remaining = order.status === "paid" || order.status === "completed" ? 0 : total - initial;
+  const settled = order.status === "paid" || (order.status === "completed" && !order.confirmedAt);
+  const remaining = settled ? 0 : total - initial;
   return { total, initial, remaining };
 }
 

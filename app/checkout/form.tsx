@@ -70,7 +70,7 @@ export function CheckoutForm({ sizeOptions, openingOptions, price, action }: Pro
       </dl>}
     </div>
     {paymentPlan === "deposit" && <p className="order-note">Үлдэгдэл төлбөрийг дэлгүүртэй тохирч төлнө.</p>}
-    <p className="order-note">Дэлгүүр захиалга, эцсийн дүнг баталгаажуулсны дараа төлбөрийн мэдээлэл харагдана.</p>
+    <p className="order-note">Дэлгүүр захиалга болон эцсийн дүнг баталгаажуулна.</p>
     {error && <p className="form-error" role="alert">{error}</p>}
     <button className="button primary" type="submit" disabled={pending}>{pending ? "Илгээж байна…" : "Захиалга илгээх"}</button>
   </form>;
