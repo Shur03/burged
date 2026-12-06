@@ -26,9 +26,14 @@ export default function Home() {
       <section className="hero">
         <Image className="hero-photo" src="/doors/hero.webp" alt="" fill sizes="100vw" preload />
         <div className="wrap hero-inner">
-          <span className="hero-label"><Icon name="shield" size={17} /> СМАРТ ЦООЖТОЙ ГАН ХААЛГА</span>
-          <h1>Таны гэрийн<br /><span>найдвартай хаалга.</span></h1>
-          <p>Өвлийн дулаалгатай, смарт цоожтой болон орон сууцны хаалганы сонголтууд.</p>
+          <div className="hero-copy">
+            <p className="hero-label">ОРЧИН ҮЕИЙН ХААЛГАНЫ ШИЙДЭЛ</p>
+            <h1>
+              Ухаалаг технологи,
+              <br />
+              <span>Найдвартай хамгаалалт.</span>
+            </h1>
+          </div>
           <div className="hero-actions">
             <a className="button primary" href="#catalog"><Icon name="grid" size={18} /> Каталог үзэх</a>
             <a className="button ghost" href={phoneLink(shop.phone)}><Icon name="phone" size={17} /> Утсаар лавлах</a>
