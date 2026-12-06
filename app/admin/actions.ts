@@ -24,7 +24,7 @@ function photoMime(bytes: Buffer) {
   return null;
 }
 
-export async function submitDoor(id: string | null, _: string, data: FormData) {
+export async function submitDoor(id: string | null, previousStock: number | undefined, _: string, data: FormData) {
   if (!await isAdmin()) redirect("/admin");
 
   const value = (key: string) => String(data.get(key) ?? "").trim();
@@ -75,8 +75,9 @@ export async function submitDoor(id: string | null, _: string, data: FormData) {
     sample: data.get("sample") === "on",
   };
   const removals = new Set(data.getAll("removePhoto").filter((value) => typeof value === "string"));
-  const result = await saveDoor(door, Boolean(id), uploads, removals);
+  const result = await saveDoor(door, Boolean(id), uploads, removals, previousStock);
   if (result === "missing") return "Энэ бараа каталогоос устсан байна.";
+  if (result === "stock-changed") return "Нөөцийн тоо өөрчлөгдсөн байна. Хуудсаа шинэчлээд нөөцөө дахин оруулна уу.";
   if (result === "too-many-photos") return `Нэг бараанд ${maxDoorPhotos} хүртэл зураг хадгалах боломжтой.`;
   revalidatePath("/");
   revalidatePath(`/doors/${doorId}`);

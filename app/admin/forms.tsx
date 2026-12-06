@@ -17,7 +17,7 @@ export function LoginForm() {
 }
 
 export function DoorForm({ door, compactUploads }: { door?: Door; compactUploads: boolean }) {
-  const submit = submitDoor.bind(null, door?.id ?? null);
+  const submit = submitDoor.bind(null, door?.id ?? null, door?.stockQuantity);
   const [error, action, pending] = useActionState(compactUploads ? async (state: string, data: FormData) => {
     try {
       await preparePhotos(data);

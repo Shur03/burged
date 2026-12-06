@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { createClient, type Client, type Transaction } from "@libsql/client";
+import { createClient, LibsqlError, type Client, type Transaction } from "@libsql/client";
 import { doorPhotos, initialDoors, maxDoorPhotos, type Category, type Door } from "./doors";
 
 let database: Promise<Client> | undefined;
+let pendingLocalWrite = Promise.resolve();
 type SqlReader = Pick<Client, "execute">;
 const legacyDoorCategories = new Map<string, Category>([
   ["Смарт цоожтой", "Smart"],
@@ -102,8 +104,26 @@ async function inTransaction<T>(client: Client, operation: (tx: Transaction) => 
   }
 }
 
+async function retryWrite<T>(client: Client, operation: (tx: Transaction) => Promise<T>) {
+  for (const waitMs of [25, 75, 200, 400]) {
+    try {
+      return await inTransaction(client, operation);
+    } catch (error) {
+      if (!(error instanceof LibsqlError) || error.code !== "SQLITE_BUSY") throw error;
+      await delay(waitMs);
+    }
+  }
+  return inTransaction(client, operation);
+}
+
 export async function writeDatabase<T>(operation: (tx: Transaction) => Promise<T>) {
-  return inTransaction(await db(), operation);
+  const client = await db();
+  if (client.protocol !== "file") return retryWrite(client, operation);
+
+  // Queue local writers before opening a transaction on another pooled connection.
+  const write = pendingLocalWrite.then(() => retryWrite(client, operation));
+  pendingLocalWrite = write.then(() => undefined, () => undefined);
+  return write;
 }
 
 function readDoorRecord(record: string): Door {
@@ -132,10 +152,13 @@ export async function getDoorImage(id: string, photo: string | null) {
 
 type PhotoUpload = { bytes: Uint8Array; mime: string };
 
-export function saveDoor(door: Door, edit: boolean, uploads: PhotoUpload[], removePhotos: Set<string>) {
+export function saveDoor(door: Door, edit: boolean, uploads: PhotoUpload[], removePhotos: Set<string>, previousStock?: number) {
   return writeDatabase(async (tx) => {
     const current = edit ? await getDoor(door.id, tx) : undefined;
     if (edit && !current) return "missing";
+    const stockEdited = door.stockQuantity !== previousStock;
+    if (current && stockEdited && current.stockQuantity !== previousStock) return "stock-changed";
+    const stockQuantity = current && !stockEdited ? current.stockQuantity : door.stockQuantity;
     const existing = current ? doorPhotos(current) : [];
     const retained = existing.filter((url) => !removePhotos.has(url));
     if (retained.length + uploads.length > maxDoorPhotos) {
@@ -146,7 +169,7 @@ export function saveDoor(door: Door, edit: boolean, uploads: PhotoUpload[], remo
     const photoPrefix = `/door-image/${door.id}?photo=`;
     const images = [...retained, ...added.map((photo) => photoPrefix + photo.id)];
     const record = JSON.stringify({
-      ...door, images, image: images[0] ?? "",
+      ...door, stockQuantity, images, image: images[0] ?? "",
       illustrative: Boolean(current?.illustrative && retained.some((url) => url.startsWith("/doors/"))),
     });
     const statements = [{

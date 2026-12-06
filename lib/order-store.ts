@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { orderQuote, type BankAccount, type DeliveryZone, type Order, type PaymentPlan } from "./orders";
+import type { Transaction } from "@libsql/client";
+import { canConfirmOrder, orderPaymentAmounts, orderQuote, type BankAccount, type DeliveryZone, type Order, type OrderStatus, type PaymentPlan } from "./orders";
 import { db, getDoor, writeDatabase } from "./store";
 
 export function bankAccount(): BankAccount | undefined {
@@ -9,8 +10,8 @@ export function bankAccount(): BankAccount | undefined {
   if (account) return { name, account, holder };
 }
 
-export async function getOrder(id: string) {
-  const { rows: [row] } = await (await db()).execute("SELECT record FROM orders WHERE id = ?", [id]);
+export async function getOrder(id: string, transaction?: Transaction) {
+  const { rows: [row] } = await (transaction ?? await db()).execute({ sql: "SELECT record FROM orders WHERE id = ?", args: [id] });
   return row ? JSON.parse(String(row.record)) as Order : undefined;
 }
 
@@ -72,13 +73,46 @@ export function createOrder(input: NewOrder) {
   });
 }
 
-export async function updateOrder(order: Order, previous: Order) {
+type ConfirmationResult = { doorId: string }
+  | "missing-order" | "changed" | "unavailable" | "missing-door" | "missing-stock" | "insufficient-stock";
+
+export function confirmOrder(id: string, expected: OrderStatus) {
+  return writeDatabase<ConfirmationResult>(async (tx) => {
+    const order = await getOrder(id, tx);
+    if (!order) return "missing-order";
+    if (order.status !== expected) return "changed";
+    if (!canConfirmOrder(order) || !Number.isSafeInteger(order.quantity) || order.quantity < 1) return "unavailable";
+
+    const door = await getDoor(order.door.id, tx);
+    if (!door) return "missing-door";
+    const stock = door.stockQuantity;
+    if (typeof stock !== "number" || !Number.isSafeInteger(stock) || stock < 0) return "missing-stock";
+    if (stock < order.quantity) return "insufficient-stock";
+
+    const updated = await updateOrder({
+      ...order,
+      status: "confirmed",
+      approvedTotal: orderPaymentAmounts(order).total,
+      confirmedAt: new Date().toISOString(),
+    }, order, tx);
+    if (!updated) return "changed";
+
+    const stockUpdate = await tx.execute({
+      sql: "UPDATE doors SET record = json_set(record, '$.stockQuantity', ?) WHERE id = ?",
+      args: [stock - order.quantity, door.id],
+    });
+    if (!stockUpdate.rowsAffected) throw new Error("Unable to update door stock during order confirmation.");
+    return { doorId: door.id };
+  });
+}
+
+export async function updateOrder(order: Order, previous: Order, tx?: Transaction) {
   const reference = order.payment?.transaction;
   const transaction = reference && order.payment?.method === "qpay" ? `qpay:${reference}` : reference ?? null;
-  return (await (await db()).execute(`
+  return (await (tx ?? await db()).execute({ sql: `
     UPDATE orders SET status = ?, record = ?, bank_transaction = ?
     WHERE id = ? AND record = ? AND NOT EXISTS (
       SELECT 1 FROM orders WHERE bank_transaction = ? AND id <> ?
     )
-  `, [order.status, JSON.stringify(order), transaction, order.id, JSON.stringify(previous), transaction, order.id])).rowsAffected;
+  `, args: [order.status, JSON.stringify(order), transaction, order.id, JSON.stringify(previous), transaction, order.id] })).rowsAffected;
 }

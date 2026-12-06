@@ -1,28 +1,42 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/admin";
-import { getOrder, updateOrder } from "@/lib/order-store";
-import { canConfirmOrder, orderPaymentAmounts, type Order, type OrderStatus } from "@/lib/orders";
+import { confirmOrder, getOrder, updateOrder } from "@/lib/order-store";
+import type { Order, OrderStatus } from "@/lib/orders";
 import { cancelQPayInvoice } from "@/lib/qpay";
 import { reconcileQPayOrder, refreshOrderPages } from "@/lib/qpay-orders";
 
+const confirmationErrors = {
+  "missing-order": "Захиалга олдсонгүй.",
+  changed: "Захиалгын төлөв өөрчлөгдсөн байна. Хуудсаа шинэчилнэ үү.",
+  unavailable: "Энэ захиалгыг баталгаажуулах боломжгүй байна.",
+  "missing-door": "Захиалсан хаалга каталогоос устсан байна.",
+  "missing-stock": "Энэ хаалганы нөөцийн тоог барааны бүртгэлд оруулна уу.",
+  "insufficient-stock": "Захиалсан тоо ширхэгт хүрэлцэх нөөц алга.",
+};
+
 export async function advanceOrder(id: string, expected: OrderStatus, _: string, form: FormData) {
   if (!await isAdmin()) redirect("/admin");
+  const operation = form.get("operation");
+  if (operation === "confirm") {
+    const result = await confirmOrder(id, expected);
+    if (typeof result === "string") return confirmationErrors[result];
+
+    refreshOrderPages(id);
+    revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath(`/doors/${result.doorId}`);
+    redirect(`/admin/orders/${id}?updated=1`);
+  }
+
   const order = await getOrder(id);
   if (!order) return "Захиалга олдсонгүй.";
   if (order.status !== expected) return "Захиалгын төлөв өөрчлөгдсөн байна. Хуудсаа шинэчилнэ үү.";
 
   let next: Order;
-  const operation = form.get("operation");
-  if (operation === "confirm" && canConfirmOrder(order)) {
-    next = {
-      ...order,
-      status: "confirmed",
-      approvedTotal: orderPaymentAmounts(order).total,
-      confirmedAt: new Date().toISOString(),
-    };
-  } else if (operation === "check-qpay" && order.status === "awaiting_payment" && order.payment?.method === "qpay") {
+  if (operation === "check-qpay" && order.status === "awaiting_payment" && order.payment?.method === "qpay") {
     try {
       if (!await reconcileQPayOrder(order)) return "QPay нэхэмжлэхийн төлбөрийг хараахан баталгаажуулаагүй байна.";
     } catch {
