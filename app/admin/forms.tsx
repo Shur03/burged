@@ -35,7 +35,6 @@ export function DoorForm({ door, compactUploads }: { door?: Door; compactUploads
         {categories.map((category) => <option key={category}>{category}</option>)}
       </select></label>
       <label>Үндсэн үнэ (₮)<input type="number" name="price" required min={1} step={1} defaultValue={door?.price} /></label>
-      <label>Хүргэлт, суулгалтгүй үнэ (₮)<input type="number" name="pickupPrice" min={1} step={1} defaultValue={door?.pickupPrice ?? ""} /></label>
       <label>Хэмжээ<input name="size" required maxLength={100} placeholder="96 × 205 см, 86 × 205 см" defaultValue={door?.size} /></label>
       <label>Онгойх чиглэл<input name="opening" required maxLength={100} placeholder="Баруун, зүүн" defaultValue={door?.opening} /></label>
       <label>Нөөцийн тоо (ш)

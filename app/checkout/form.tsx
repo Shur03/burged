@@ -10,18 +10,17 @@ type Props = {
   sizeOptions: string[];
   openingOptions: string[];
   price: number;
-  pickupPrice: number | null;
   action: (state: CheckoutState, data: FormData) => Promise<CheckoutState>;
 };
 
-export function CheckoutForm({ sizeOptions, openingOptions, price, pickupPrice, action }: Props) {
+export function CheckoutForm({ sizeOptions, openingOptions, price, action }: Props) {
   const [{ error, values }, submit, pending] = useActionState(action, {});
   const [fulfillment, setFulfillment] = useState<Fulfillment>("pickup");
   const [deliveryZone, setDeliveryZone] = useState<DeliveryZone | "">("");
   const [paymentPlan, setPaymentPlan] = useState<PaymentPlan>("full");
   const [quantity, setQuantity] = useState("1");
   const delivering = fulfillment === "delivery";
-  const quote = orderQuote({ price, pickupPrice }, Number(quantity), fulfillment, deliveryZone || null);
+  const quote = orderQuote(price, Number(quantity), fulfillment, deliveryZone || null);
   const initial = quote ? initialPaymentAmount(quote.total, paymentPlan) : undefined;
 
   // Keep the selected fulfillment and entered address when the action returns a validation error.

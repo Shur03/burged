@@ -23,7 +23,7 @@ async function Checkout({ params }: { params: Promise<{ id: string }> }) {
       <h1>Захиалга өгөх</h1>
       <p className="order-title">{door.title}</p>
       <CheckoutForm sizeOptions={orderOptions(door.size)} openingOptions={orderOptions(door.opening)}
-        price={door.price} pickupPrice={door.pickupPrice} action={submitOrder.bind(null, randomUUID(), door.id)} />
+        price={door.price} action={submitOrder.bind(null, randomUUID(), door.id)} />
     </div>
   </main>;
 }

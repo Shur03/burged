@@ -21,7 +21,6 @@ async function DoorDetails({ params }: { params: Promise<{ id: string }> }) {
         {door.description && <p className="detail-description">{door.description}</p>}
         <div className="detail-prices">
           <div><span>Үндсэн үнэ</span><strong>{currency(door.price)}</strong></div>
-          {door.pickupPrice !== null && <div><span>Хүргэлт, суулгалтгүй үнэ</span><strong>{currency(door.pickupPrice)}</strong></div>}
         </div>
         {door.promotion && <p className="promo">{door.promotion}</p>}
         <dl className="dimensions">

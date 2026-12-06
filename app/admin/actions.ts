@@ -38,10 +38,8 @@ export async function submitDoor(id: string | null, _: string, data: FormData) {
   const size = value("size");
   const opening = value("opening");
   const price = Number(value("price"));
-  const pickupPrice = value("pickupPrice") ? Number(value("pickupPrice")) : null;
   if (!title || !size || !opening || !categories.includes(category)) return "Барааны нэр, төрөл, хэмжээ болон онгойх чиглэлийг оруулна уу.";
-  const validPrice = (amount: number) => Number.isSafeInteger(amount) && amount > 0;
-  if (!validPrice(price) || (pickupPrice !== null && !validPrice(pickupPrice))) return "Үнийг эерэг бүхэл тоогоор оруулна уу.";
+  if (!Number.isSafeInteger(price) || price < 1) return "Үнийг эерэг бүхэл тоогоор оруулна уу.";
   const stock = value("stockQuantity");
   const stockQuantity = stock === "" ? undefined : Number(stock);
   if (stockQuantity !== undefined && (!/^\d+$/.test(stock) || !Number.isSafeInteger(stockQuantity))) {
@@ -70,7 +68,7 @@ export async function submitDoor(id: string | null, _: string, data: FormData) {
 
   const doorId = id ?? randomUUID();
   const door: Door = {
-    id: doorId, title, category, size, opening, stockQuantity, price, pickupPrice, phone, secondPhone,
+    id: doorId, title, category, size, opening, stockQuantity, price, phone, secondPhone,
     description: value("description"), specifications: lines("specifications"), benefits: lines("benefits"),
     delivery: value("delivery"), promotion: value("promotion"), address: value("address"),
     image: "",

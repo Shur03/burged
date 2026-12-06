@@ -67,7 +67,7 @@ export function createOrder(input: NewOrder) {
       || !orderOptions(door.opening).includes(input.opening)) {
       return;
     }
-    const quote = orderQuote(door, input.quantity, input.fulfillment, input.deliveryZone);
+    const quote = orderQuote(door.price, input.quantity, input.fulfillment, input.deliveryZone);
     if (!quote) return;
     const order: Order = {
       id: input.id,

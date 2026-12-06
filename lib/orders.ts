@@ -72,7 +72,7 @@ export function orderPaymentAmounts(order: Order) {
 export type OrderSummary = Pick<Order, "id" | "reference" | "createdAt" | "status"> & { title: string };
 
 export function orderQuote(
-  door: { price: number; pickupPrice: number | null },
+  unitPrice: number,
   quantity: number,
   fulfillment: Fulfillment,
   zone: DeliveryZone | null,
@@ -80,7 +80,6 @@ export function orderQuote(
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
   if (fulfillment === "delivery" && !zone) return;
 
-  const unitPrice = fulfillment === "pickup" ? door.pickupPrice ?? door.price : door.price;
   const subtotal = unitPrice * quantity;
   const delivery = fulfillment === "delivery" && zone ? { zone, fee: deliveryZones[zone].fee } : undefined;
   const total = subtotal + (delivery?.fee ?? 0);
