@@ -94,7 +94,7 @@ button:disabled { cursor: wait; opacity: .7; }
 .empty { display: grid; justify-items: center; gap: 10px; padding: 44px 18px; color: var(--muted); background: white; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
 .empty h3 { font-size: 18px; }
 
-.site-footer { display: grid; width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: ". brand contact location location ."; justify-items: center; padding-block: clamp(26px, 5vw, 46px); background: #192333; color: #f8fbff; }
+.site-footer { display: grid; width: 100%; grid-template-columns: minmax(18px, 1fr) max-content fit-content(38%) minmax(0, 2fr) minmax(18px, 1fr); grid-template-areas: ". brand contact location ."; justify-items: center; padding-block: clamp(26px, 5vw, 46px); background: #192333; color: #f8fbff; }
 .site-footer > .brand { grid-area: brand; align-self: start; }
 .site-footer .brand-mark { background: #ffffff10; }
 .site-footer .brand small { color: #bfccdb; }
@@ -105,7 +105,7 @@ button:disabled { cursor: wait; opacity: .7; }
 .footer-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 12px; width: fit-content; max-width: 100%; font-size: 15px; }
 .footer-item > svg { justify-self: center; margin-top: 2px; }
 .footer-phones a { display: block; width: fit-content; line-height: 1.45; font-variant-numeric: tabular-nums; }
-.footer-email { overflow-wrap: anywhere; }
+.footer-email > span { overflow-wrap: anywhere; }
 .footer-address { color: #dce5f0; }
 .footer-map-label { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #ff9f50; font-weight: 650; }
 .footer-contact a:hover, .footer-address:hover .footer-map-label { text-decoration: underline; text-underline-offset: 3px; }
@@ -232,7 +232,7 @@ figcaption { padding-top: 8px; color: var(--muted); font-size: 14px; }
   .service { padding-inline: 17px; gap: 11px; }
 }
 @media (max-width: 1100px) {
-  .site-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "brand brand" "contact location"; justify-items: start; gap: clamp(24px, 5vw, 58px); padding-inline: clamp(18px, 2.5vw, 48px); }
+  .site-footer { grid-template-columns: fit-content(55%) minmax(0, 1fr); grid-template-areas: "brand brand" "contact location"; justify-items: start; gap: clamp(24px, 5vw, 58px); padding-inline: clamp(18px, 2.5vw, 48px); }
   .footer-contact, .footer-location { padding-inline: 0; }
 }
 @media (max-width: 900px) {
@@ -261,7 +261,7 @@ figcaption { padding-top: 8px; color: var(--muted); font-size: 14px; }
   .header-inner:has(nav) { flex-wrap: wrap; gap: 2px 12px; padding-top: 10px; }
   .header-inner nav { order: 1; flex-basis: 100%; min-height: 42px; }
   .door-grid { grid-template-columns: 1fr; gap: 14px; }
-  .site-footer { grid-template-columns: 1fr; grid-template-areas: "brand" "contact" "location"; }
+  .site-footer { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "contact" "location"; }
   .admin-row { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 9px; }
   .admin-row .admin-actions { grid-column: 2 / -1; }
   .admin-row h2 { font-size: 16px; }
