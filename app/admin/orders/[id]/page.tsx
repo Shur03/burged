@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { isAdmin } from "@/lib/admin";
 import { currency, phoneLink } from "@/lib/doors";
 import { bankAccount, getOrder } from "@/lib/order-store";
-import { formatOrderDate, fulfillmentLabels, orderLabels } from "@/lib/orders";
+import { deliveryZones, formatOrderDate, fulfillmentLabels, orderLabels } from "@/lib/orders";
 import { qpaySandboxConfigured, qpaySandboxEnabled } from "@/lib/qpay";
 import { Header } from "../../../ui";
 import { RefreshOrder } from "../../../orders/refresh";
@@ -40,6 +40,7 @@ async function OrderDetails({ params, searchParams }: Props) {
         <div><dt>Утас</dt><dd><a href={phoneLink(order.customer.phone)}>{order.customer.phone}</a></dd></div>
         <div><dt>Сонголт</dt><dd>{order.door.size} · {order.door.opening} · {order.quantity} ш</dd></div>
         <div><dt>Авах хэлбэр</dt><dd>{fulfillmentLabels[order.fulfillment]}</dd></div>
+        {order.delivery && <div><dt>Хүргэлт, суулгалт</dt><dd>{deliveryZones[order.delivery.zone].label} · {currency(order.delivery.fee)}</dd></div>}
         {order.customer.address && <div><dt>{order.fulfillment === "delivery" ? "Хүргэлтийн хаяг" : "Хаяг"}</dt><dd>{order.customer.address}</dd></div>}
         <div><dt>Урьдчилсан дүн</dt><dd>{currency(order.quotedTotal)}</dd></div>
         {order.payment && status !== "new" && <div><dt>Баталгаажсан дүн</dt><dd>{currency(order.payment.total)}</dd></div>}

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { currency } from "@/lib/doors";
-import { fulfillmentLabels, type Fulfillment } from "@/lib/orders";
+import { deliveryZones, fulfillmentLabels, isDeliveryZone, orderQuote, type DeliveryZone, type Fulfillment } from "@/lib/orders";
 import type { CheckoutState } from "./actions";
 
 type Props = {
@@ -16,8 +16,10 @@ type Props = {
 export function CheckoutForm({ sizeOptions, openingOptions, price, pickupPrice, action }: Props) {
   const [{ error, values }, submit, pending] = useActionState(action, {});
   const [fulfillment, setFulfillment] = useState<Fulfillment>("pickup");
+  const [deliveryZone, setDeliveryZone] = useState<DeliveryZone | "">("");
   const [quantity, setQuantity] = useState("1");
-  const total = (fulfillment === "pickup" ? pickupPrice ?? price : price) * Number(quantity);
+  const delivering = fulfillment === "delivery";
+  const quote = orderQuote({ price, pickupPrice }, Number(quantity), fulfillment, deliveryZone || null);
 
   // Keep the selected fulfillment and entered address when the action returns a validation error.
   return <form className="admin-form" action={submit} onReset={(event) => event.preventDefault()}>
@@ -28,15 +30,33 @@ export function CheckoutForm({ sizeOptions, openingOptions, price, pickupPrice, 
       <label>Авах хэлбэр<select name="fulfillment" value={fulfillment} onChange={(event) => setFulfillment(event.target.value as Fulfillment)}>
         <option value="pickup">{fulfillmentLabels.pickup}</option><option value="delivery">{fulfillmentLabels.delivery}</option>
       </select></label>
+      {delivering && <label className="full">Хүргэлтийн бүс
+        <select name="deliveryZone" required value={deliveryZone} onChange={(event) => {
+          const zone = event.target.value;
+          setDeliveryZone(isDeliveryZone(zone) ? zone : "");
+        }}>
+          <option value="">Бүсээ сонгоно уу</option>
+          {Object.entries(deliveryZones).map(([zone, { label, fee }]) =>
+            <option key={zone} value={zone}>{label} · {currency(fee)}</option>
+          )}
+        </select>
+        <small>Хүргэлт 1 өдрийн дараа очно.</small>
+      </label>}
       <label>Нэр<input name="name" autoComplete="name" required maxLength={80} defaultValue={values?.name} /></label>
       <label>Утас<input type="tel" name="phone" autoComplete="tel" required maxLength={24} placeholder="99112233" defaultValue={values?.phone} /></label>
       <label className="full">
-        {fulfillment === "delivery" ? "Хүргэлтийн хаяг" : "Хаяг (Хүргүүлэх бол заавал бөглөнө үү)"}
-        <textarea name="address" autoComplete="street-address" required={fulfillment === "delivery"} rows={2}
+        {delivering ? "Хүргэлтийн хаяг" : "Хаяг (заавал бөглөхгүй)"}
+        <textarea name="address" autoComplete="street-address" required={delivering} rows={2}
           maxLength={240} defaultValue={values?.address} />
       </label>
     </div>
-    <div className="order-amount"><span>Урьдчилсан дүн</span><strong>{Number.isSafeInteger(total) && total > 0 ? currency(total) : "—"}</strong></div>
+    <div aria-live="polite">
+      {quote?.delivery && <dl className="order-breakdown">
+        <div><dt>Барааны дүн</dt><dd>{currency(quote.subtotal)}</dd></div>
+        <div><dt>Хүргэлт, суулгалт</dt><dd>{currency(quote.delivery.fee)}</dd></div>
+      </dl>}
+      <div className="order-amount"><span>Нийт дүн</span><strong>{quote ? currency(quote.total) : "—"}</strong></div>
+    </div>
     <p className="order-note">Дэлгүүр захиалга, эцсийн дүнг баталгаажуулсны дараа төлбөрийн мэдээлэл харагдана.</p>
     {error && <p className="form-error" role="alert">{error}</p>}
     <button className="button primary" type="submit" disabled={pending}>{pending ? "Илгээж байна…" : "Захиалга илгээх"}</button>

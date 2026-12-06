@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { currency } from "@/lib/doors";
 import { getOrder } from "@/lib/order-store";
-import { fulfillmentLabels, orderLabels, type OrderStatus } from "@/lib/orders";
+import { deliveryZones, fulfillmentLabels, orderLabels, type OrderStatus } from "@/lib/orders";
 import { Footer, Header } from "../../ui";
 import { rememberReceipt } from "../actions";
 import { CopyOrder } from "../copy-order";
@@ -42,6 +42,7 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
         <div><dt>Захиалгын код</dt><dd>{order.reference}</dd></div>
         <div><dt>Сонголт</dt><dd>{order.door.size} · {order.door.opening} · {order.quantity} ш</dd></div>
         <div><dt>Авах хэлбэр</dt><dd>{fulfillmentLabels[order.fulfillment]}</dd></div>
+        {order.delivery && <div><dt>Хүргэлт, суулгалт</dt><dd>{deliveryZones[order.delivery.zone].label} · {currency(order.delivery.fee)}</dd></div>}
         <div><dt>{payment && order.status !== "new" ? "Баталгаажсан дүн" : "Урьдчилсан дүн"}</dt><dd>{currency(order.status === "new" ? order.quotedTotal : payment?.total ?? order.quotedTotal)}</dd></div>
       </dl>
       {awaiting && qpay && <section className="bank-details qpay-details">

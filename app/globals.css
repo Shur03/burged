@@ -197,6 +197,8 @@ figcaption { padding-top: 8px; color: var(--muted); font-size: 14px; }
 .order-lookup-results .order-row { grid-template-columns: minmax(0, 1fr) auto; }
 .order-lookup-results .order-row:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 .order-amount { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 15px; padding: 12px; border-radius: 8px; background: #edf1f5; }
+.order-breakdown { display: grid; gap: 6px; margin-bottom: 8px; padding-inline: 12px; }
+.order-breakdown div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 15px; }
 .order-amount strong { font-size: 20px; }
 .order-notice, .order-filters { margin-bottom: 14px; }
 .order-filters a[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: #fff; }

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { BankAccount, Order, OrderSummary } from "./orders";
+import { orderQuote, type BankAccount, type DeliveryZone, type Order, type OrderSummary } from "./orders";
 import { db, getDoor, writeDatabase } from "./store";
 
 export function bankAccount(): BankAccount | undefined {
@@ -51,7 +51,7 @@ export async function listOrders() {
 }
 
 type NewOrder = Pick<Order, "id" | "quantity" | "fulfillment" | "customer"> & {
-  doorId: string; size: string; opening: string;
+  doorId: string; size: string; opening: string; deliveryZone: DeliveryZone | null;
 };
 
 export function orderOptions(text: string) {
@@ -67,19 +67,19 @@ export function createOrder(input: NewOrder) {
       || !orderOptions(door.opening).includes(input.opening)) {
       return;
     }
-    const unitPrice = input.fulfillment === "pickup" ? door.pickupPrice ?? door.price : door.price;
-    const quotedTotal = unitPrice * input.quantity;
-    if (!Number.isSafeInteger(quotedTotal)) return;
+    const quote = orderQuote(door, input.quantity, input.fulfillment, input.deliveryZone);
+    if (!quote) return;
     const order: Order = {
       id: input.id,
       reference: `BG-${randomBytes(8).toString("hex").toUpperCase()}`,
       createdAt: new Date().toISOString(),
       status: "new",
-      door: { id: door.id, title: door.title, size: input.size, opening: input.opening, unitPrice },
+      door: { id: door.id, title: door.title, size: input.size, opening: input.opening, unitPrice: quote.unitPrice },
       quantity: input.quantity,
       fulfillment: input.fulfillment,
+      delivery: quote.delivery,
       customer: input.customer,
-      quotedTotal,
+      quotedTotal: quote.total,
     };
     await tx.execute({ sql: "INSERT INTO orders (id, reference, created_at, status, record) VALUES (?, ?, ?, ?, ?)",
       args: [order.id, order.reference, order.createdAt, order.status, JSON.stringify(order)] });
