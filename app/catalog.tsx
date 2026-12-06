@@ -7,8 +7,9 @@ import { DoorPhoto } from "./door-photo";
 import { Icon } from "./ui";
 
 const cardPhotoSizes = "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 400px";
+type CatalogDoor = Omit<Door, "stockQuantity"> & { outOfStock: boolean };
 
-function DoorCard({ door }: { door: Door }) {
+function DoorCard({ door }: { door: CatalogDoor }) {
   const photos = doorPhotos(door);
   const [hovered, setHovered] = useState(false);
   const [frame, setFrame] = useState(0);
@@ -33,6 +34,7 @@ function DoorCard({ door }: { door: Door }) {
     setHovered(false);
     setFrame(0);
   }}>
+    {door.outOfStock && <span className="stock-badge">Нөөцгүй</span>}
     <Link href={href} className="card-photo" aria-label={linkLabel}>
       {photos.length > 1 ? <div className="card-photo-track" aria-hidden="true" style={{ transform: `translateX(${-active * 100}%)` }}>
         {photos.map((image) => <div className="card-photo-slide" key={image}>
@@ -50,7 +52,7 @@ function DoorCard({ door }: { door: Door }) {
   </article>;
 }
 
-export function Catalog({ doors }: { doors: Door[] }) {
+export function Catalog({ doors }: { doors: CatalogDoor[] }) {
   const [category, setCategory] = useState("Бүгд");
   const [query, setQuery] = useState("");
   const tokens = query.trim().toLocaleLowerCase("mn").split(/\s+/).filter(Boolean);

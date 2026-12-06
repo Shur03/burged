@@ -14,8 +14,10 @@ const services = [
 
 async function DoorCatalog() {
   await connection();
-  const doors = await listDoors();
-  for (const door of doors) delete door.stockQuantity;
+  const doors = (await listDoors()).map(({ stockQuantity, ...door }) => ({
+    ...door,
+    outOfStock: stockQuantity === 0,
+  }));
   return <Catalog doors={doors} />;
 }
 

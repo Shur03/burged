@@ -17,6 +17,7 @@ async function DoorDetails({ params }: { params: Promise<{ id: string }> }) {
       <DoorGallery title={door.title} photos={doorPhotos(door)} sample={door.sample} illustrative={door.illustrative} />
       <div className="detail-info">
         <span className="detail-category">{door.category}{door.sample && " · Жишээ бараа"}</span>
+        {door.stockQuantity === 0 && <span className="stock-badge">Нөөцгүй</span>}
         <h1>{door.title}</h1>
         {door.description && <p className="detail-description">{door.description}</p>}
         <div className="detail-prices">
