@@ -39,12 +39,9 @@ function DoorCard({ door }: { door: Door }) {
           <DoorPhoto door={{ title: door.title, image }} sizes={cardPhotoSizes} />
         </div>)}
       </div> : <DoorPhoto door={door} sizes={cardPhotoSizes} />}
-      <span className="category-tag">{door.sample ? "Жишээ бараа" : door.category}</span>
     </Link>
     <div className="card-body">
       <h3><Link href={href}>{door.title}</Link></h3>
-      <p>{door.description}</p>
-      <span className="card-size"><Icon name="ruler" size={18} />{door.size}</span>
       <div className="card-bottom">
         <strong>{currency(door.price)}</strong>
         <Link href={href} aria-label={linkLabel}>Дэлгэрэнгүй</Link>
