@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { isAdmin } from "@/lib/admin";
 import { currency } from "@/lib/doors";
 import { bankAccount, listOrders } from "@/lib/order-store";
-import { formatOrderDate, orderLabels } from "@/lib/orders";
+import { formatOrderDate, orderLabels, orderPaymentAmounts } from "@/lib/orders";
 import { qpaySandboxConfigured, qpaySandboxEnabled } from "@/lib/qpay";
 import { Header } from "../../ui";
 import { logout } from "../actions";
@@ -41,7 +41,7 @@ async function Orders({ searchParams }: { searchParams: Promise<{ status?: strin
         <Link className="order-row" key={order.id} href={`/admin/orders/${order.id}`} prefetch={false}>
           <div className="admin-product"><h2>{order.door.title}</h2><p>{order.reference} · {formatOrderDate(order.createdAt)}</p></div>
           <span className={`order-status status-${order.status}`}>{orderLabels[order.status]}</span>
-          <strong>{currency(order.payment?.total ?? order.quotedTotal)}</strong>
+          <strong>{currency(orderPaymentAmounts(order).total)}</strong>
         </Link>
       )) : <p className="empty">Захиалга байхгүй байна.</p>}
     </div>

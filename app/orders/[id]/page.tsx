@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { currency } from "@/lib/doors";
 import { getOrder } from "@/lib/order-store";
-import { deliveryZones, fulfillmentLabels, orderLabels, type OrderStatus } from "@/lib/orders";
+import { deliveryZones, fulfillmentLabels, orderLabels, orderPaymentAmounts, paymentPlanLabels, type OrderStatus } from "@/lib/orders";
 import { Footer, Header } from "../../ui";
 import { rememberReceipt } from "../actions";
 import { CopyOrder } from "../copy-order";
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 const statusMessages: Record<OrderStatus, string> = {
   new: "Захиалгыг хүлээн авлаа. Дэлгүүр утсаар холбогдож, захиалга болон эцсийн дүнг баталгаажуулна.",
   awaiting_payment: "Доорх дүнг шилжүүлж, гүйлгээний утгад захиалга өгөхдөө бүртгүүлсэн утасны дугаараа бичнэ үү.",
+  deposit_paid: "Урьдчилгаа төлбөр баталгаажлаа. Үлдэгдэл төлбөрөө дэлгүүртэй тохирч төлнө үү.",
   paid: "Таны төлбөр баталгаажлаа.",
   completed: "Захиалга биелсэн байна.",
   cancelled: "Захиалга цуцлагдсан.",
@@ -28,6 +29,8 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
   const order = await getOrder(id);
   if (!order) notFound();
   const payment = order.payment;
+  const plan = order.paymentPlan ?? "full";
+  const { total, initial, remaining } = orderPaymentAmounts(order);
   const qpay = payment?.method === "qpay" ? payment.invoice : undefined;
   const awaiting = order.status === "awaiting_payment";
   return <main className="wrap admin-main order-page">
@@ -43,7 +46,12 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
         <div><dt>Сонголт</dt><dd>{order.door.size} · {order.door.opening} · {order.quantity} ш</dd></div>
         <div><dt>Авах хэлбэр</dt><dd>{fulfillmentLabels[order.fulfillment]}</dd></div>
         {order.delivery && <div><dt>Хүргэлт, суулгалт</dt><dd>{deliveryZones[order.delivery.zone].label} · {currency(order.delivery.fee)}</dd></div>}
-        <div><dt>{payment && order.status !== "new" ? "Баталгаажсан дүн" : "Урьдчилсан дүн"}</dt><dd>{currency(order.status === "new" ? order.quotedTotal : payment?.total ?? order.quotedTotal)}</dd></div>
+        {order.paymentPlan && <div><dt>Төлбөрийн нөхцөл</dt><dd>{paymentPlanLabels[plan]}</dd></div>}
+        <div><dt>{payment && order.status !== "new" ? "Баталгаажсан нийт дүн" : "Урьдчилсан нийт дүн"}</dt><dd>{currency(total)}</dd></div>
+        {plan === "deposit" && order.status !== "cancelled" && <>
+          <div><dt>{awaiting ? "Одоо төлөх урьдчилгаа (10%)" : "Урьдчилгаа (10%)"}</dt><dd>{currency(initial)}</dd></div>
+          <div><dt>Үлдэгдэл төлбөр</dt><dd>{currency(remaining)}</dd></div>
+        </>}
       </dl>
       {awaiting && qpay && <section className="bank-details qpay-details">
         <h2>QPay sandbox төлбөр</h2>

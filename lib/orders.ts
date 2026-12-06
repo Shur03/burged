@@ -1,12 +1,24 @@
 export const orderLabels = {
   new: "Шинэ",
   awaiting_payment: "Төлбөр хүлээж буй",
+  deposit_paid: "Урьдчилгаа төлсөн",
   paid: "Төлбөр баталгаажсан",
   completed: "Дууссан",
   cancelled: "Цуцлагдсан",
 } as const;
 
 export type OrderStatus = keyof typeof orderLabels;
+
+export const paymentPlanLabels = {
+  full: "Бүтнээр төлөх",
+  deposit: "10% урьдчилгаа төлөх",
+} as const;
+
+export type PaymentPlan = keyof typeof paymentPlanLabels;
+
+export function initialPaymentAmount(total: number, plan: PaymentPlan = "full") {
+  return plan === "deposit" ? Math.ceil(total / 10) : total;
+}
 
 export const fulfillmentLabels = {
   pickup: "Өөрөө авах",
@@ -43,8 +55,19 @@ export type Order = {
   delivery?: { zone: DeliveryZone; fee: number };
   customer: { name: string; phone: string; address: string };
   quotedTotal: number;
+  paymentPlan?: PaymentPlan;
+  approvedTotal?: number;
   payment?: BankPayment | QPayPayment;
 };
+
+export function orderPaymentAmounts(order: Order) {
+  const total = order.status === "new" ? order.quotedTotal : order.approvedTotal ?? order.payment?.total ?? order.quotedTotal;
+  const initial = order.status === "new"
+    ? initialPaymentAmount(total, order.paymentPlan)
+    : order.payment?.total ?? initialPaymentAmount(total, order.paymentPlan);
+  const remaining = order.status === "paid" || order.status === "completed" ? 0 : total - initial;
+  return { total, initial, remaining };
+}
 
 export type OrderSummary = Pick<Order, "id" | "reference" | "createdAt" | "status"> & { title: string };
 

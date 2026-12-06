@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { orderQuote, type BankAccount, type DeliveryZone, type Order, type OrderSummary } from "./orders";
+import { orderQuote, type BankAccount, type DeliveryZone, type Order, type OrderSummary, type PaymentPlan } from "./orders";
 import { db, getDoor, writeDatabase } from "./store";
 
 export function bankAccount(): BankAccount | undefined {
@@ -51,7 +51,7 @@ export async function listOrders() {
 }
 
 type NewOrder = Pick<Order, "id" | "quantity" | "fulfillment" | "customer"> & {
-  doorId: string; size: string; opening: string; deliveryZone: DeliveryZone | null;
+  doorId: string; size: string; opening: string; deliveryZone: DeliveryZone | null; paymentPlan: PaymentPlan;
 };
 
 export function orderOptions(text: string) {
@@ -80,6 +80,7 @@ export function createOrder(input: NewOrder) {
       delivery: quote.delivery,
       customer: input.customer,
       quotedTotal: quote.total,
+      paymentPlan: input.paymentPlan,
     };
     await tx.execute({ sql: "INSERT INTO orders (id, reference, created_at, status, record) VALUES (?, ?, ?, ?, ?)",
       args: [order.id, order.reference, order.createdAt, order.status, JSON.stringify(order)] });

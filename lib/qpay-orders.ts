@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { getOrder, updateOrder } from "./order-store";
-import type { Order } from "./orders";
+import { orderPaymentAmounts, type Order, type OrderStatus } from "./orders";
 import { checkQPayPayment } from "./qpay";
 
 export function refreshOrderPages(id: string) {
@@ -9,16 +9,20 @@ export function refreshOrderPages(id: string) {
   revalidatePath("/admin/orders");
 }
 
+function invoicePaid(status: OrderStatus) {
+  return status === "deposit_paid" || status === "paid" || status === "completed";
+}
+
 export async function reconcileQPayOrder(order: Order) {
   if (order.payment?.method !== "qpay") return false;
-  if (order.status === "paid" || order.status === "completed") return true;
+  if (invoicePaid(order.status)) return true;
   if (order.status !== "awaiting_payment" || !order.payment.invoice) return false;
   const transaction = await checkQPayPayment(order.payment.invoice.id, order.payment.total);
   if (!transaction) return false;
 
   const updated = await updateOrder({
     ...order,
-    status: "paid",
+    status: orderPaymentAmounts(order).remaining > 0 ? "deposit_paid" : "paid",
     payment: { ...order.payment, transaction, paidAt: new Date().toISOString() },
   }, order);
   if (updated) {
@@ -28,5 +32,5 @@ export async function reconcileQPayOrder(order: Order) {
   // A duplicate callback can finish the transition while this check is in flight.
   const current = await getOrder(order.id);
   return current?.payment?.transaction === transaction
-    && (current.status === "paid" || current.status === "completed");
+    && invoicePaid(current.status);
 }

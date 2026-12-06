@@ -199,6 +199,7 @@ figcaption { padding-top: 8px; color: var(--muted); font-size: 14px; }
 .order-amount { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 15px; padding: 12px; border-radius: 8px; background: #edf1f5; }
 .order-breakdown { display: grid; gap: 6px; margin-bottom: 8px; padding-inline: 12px; }
 .order-breakdown div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 15px; }
+.payment-breakdown { margin-top: 8px; margin-bottom: 0; }
 .order-amount strong { font-size: 20px; }
 .order-notice, .order-filters { margin-bottom: 14px; }
 .order-filters a[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -210,6 +211,7 @@ figcaption { padding-top: 8px; color: var(--muted); font-size: 14px; }
 .order-row strong { text-align: right; white-space: nowrap; }
 .order-status { display: inline-block; width: fit-content; padding: 4px 9px; border-radius: 6px; color: #284567; background: #eaf1fa; font-size: 13px; font-weight: 700; }
 .status-awaiting_payment { color: #794715; background: #fff0e0; }
+.status-deposit_paid { color: #75450c; background: #ffedcf; }
 .status-paid, .status-completed { color: #205239; background: #e5f6eb; }
 .status-cancelled { color: #962d25; background: #fff1ee; }
 .order-header { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 18px; justify-content: space-between; }
