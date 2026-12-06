@@ -9,6 +9,7 @@ import { canConfirmOrder, deliveryZones, formatOrderDate, fulfillmentLabels, ord
 import { Header } from "../../../ui";
 import { RefreshOrder } from "../../../orders/refresh";
 import { OrderActionForm } from "../forms";
+import "./order-operations.css";
 
 export const metadata: Metadata = { title: "Захиалгын дэлгэрэнгүй", robots: { index: false, follow: false } };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ updated?: string }> };
@@ -53,7 +54,7 @@ async function OrderDetails({ params, searchParams }: Props) {
         {order.payment?.transaction && <div><dt>{qpay ? "QPay гүйлгээний дугаар" : "Банкны гүйлгээний дугаар"}</dt><dd>{order.payment.transaction}</dd></div>}
         {order.payment?.paidAt && <div><dt>{deposit ? "Урьдчилгаа баталгаажуулсан" : "Төлбөр баталгаажуулсан"}</dt><dd>{formatOrderDate(order.payment.paidAt)}</dd></div>}
       </dl>
-      <div className="order-operations" key={status}>
+      <div className="admin-order-action-row" key={status}>
         {canConfirmOrder(order) && <OrderActionForm id={id} status={status} operation="confirm" />}
         {status === "new" && qpay && <p className="form-error">QPay нэхэмжлэх үүсэхийг хүлээж байна. Хэвээр байвал захиалгын дугаараар QPay дээр шалгана уу.</p>}
         {status === "awaiting_payment" && qpay && <OrderActionForm id={id} status={status} operation="check-qpay" />}

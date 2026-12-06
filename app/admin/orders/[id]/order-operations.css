@@ -1,0 +1,26 @@
+.admin-order-action-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.admin-order-action-row > form {
+  min-width: 0;
+}
+
+.admin-order-action-row button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .admin-order-action-row {
+    gap: 8px;
+  }
+
+  .admin-order-action-row button {
+    padding-inline: 10px;
+  }
+}
